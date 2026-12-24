@@ -5,13 +5,8 @@ const body=document.body,video=$('lens'),start=$('start'),seek=$('seek')
 const options=[...document.querySelectorAll('[data-track]')]
 const tracks={
  one:{file:'01.mp3',length:192.447,pos:0},
+ two:{file:'02.mp3',length:175.973,pos:0},
  wind:{file:'wind.mp3',length:13.13,pos:0}
-}
-const second=options[1]
-if(second.dataset.file){
- tracks.two={file:second.dataset.file,length:Number(second.dataset.seconds),pos:0}
- second.disabled=false;second.title='';second.querySelector('small').remove()
- second.prepend(options[0].querySelector('svg').cloneNode(true))
 }
 let selected='one',context,voice,modelPromise,active,sense='normal'
 const current=()=>tracks[selected]

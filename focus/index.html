@@ -12,7 +12,7 @@
 <title>SOTO ｜ 視線で聴く</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </head>
 <body data-mode="idle">
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -39,7 +39,7 @@
 <section class="controls" aria-label="音とカメラの操作">
 <div class="tracks" role="group" aria-label="音を選ぶ">
 <button data-track="one" aria-pressed="true"><svg><use href="#music"/></svg>音楽1</button>
-<button data-track="two" aria-pressed="false" disabled title="音源の準備中"><span>音楽2</span><small>準備中</small></button>
+<button data-track="two" aria-pressed="false"><svg><use href="#music"/></svg>音楽2</button>
 <button data-track="wind" aria-pressed="false"><svg><use href="#wind"/></svg>環境音</button>
 </div>
 <div class="transport"><span id="elapsed">0:00</span><input type="range" id="seek" min="0" step="0.1" value="0" max="192.45" aria-label="再生位置"><span id="length">3:12</span></div>
