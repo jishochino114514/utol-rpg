@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "UTOL RPG ｜ 課題討伐",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "description": "UTOLの課題一覧を読み取り、学習の進捗と提出状況を3D対戦に反映します。視線BGMつき。",
+  "action": {
+    "default_title": "UTOL RPG を開く"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://utol.ecc.u-tokyo.ac.jp/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://utol.ecc.u-tokyo.ac.jp/lms/*"
+      ],
+      "js": [
+        "read.js",
+        "visit.js"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' https://utol.ecc.u-tokyo.ac.jp; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; frame-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

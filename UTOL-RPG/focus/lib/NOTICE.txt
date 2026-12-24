@@ -1,0 +1,12 @@
+視線の推定には Google MediaPipe Face Landmarker を使用しています。
+リリース元とライセンスは以下のとおりです。
+
+MediaPipe Tasks Vision 0.10.34
+https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.34
+https://github.com/google-ai-edge/mediapipe
+Copyright The MediaPipe Authors. Apache License 2.0 (Apache-2.0.txt).
+
+Face Landmarker (float16/1)
+https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
+モデルファイル名を face.task に変更しています。

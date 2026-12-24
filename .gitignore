@@ -1,0 +1,10 @@
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/battle.jpg
+!/src/
+!/UTOL-RPG/
+src/dist/
+src/__pycache__/
+node_modules/
