@@ -9745,6 +9745,7 @@ function setup3(){
  // 指を離した位置でボタンを確定し、そのタップに続く互換クリックは一度だけ無視する。
  const touches=new Map();
  let recent=null;
+ window.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')recent=null},true);
  el.addEventListener('pointerdown',e=>{
  if(e.pointerType!=='touch')return;
  let b=e.target.closest('button[data-key]');
@@ -9786,7 +9787,7 @@ function setup3(){
  if(e.target===canvas&&viewId==null){xx=e.clientX;yy=e.clientY;viewId=e.pointerId;mioTap4=tapMio4(e);canvas.setPointerCapture(viewId)}
  });
  el.addEventListener('click',e=>{
- if(recent&&e.detail&&performance.now()-recent.t<671&&e.pointerType!=='mouse'&&(e.pointerId===recent.id||hypot(recent.x-e.clientX,recent.y-e.clientY)<10)){
+ if(recent&&e.detail&&performance.now()-recent.t<671&&(e.pointerId===recent.id||hypot(recent.x-e.clientX,recent.y-e.clientY)<18)){
  recent=null;e.preventDefault();return
  }
  let k=e.target.closest('[data-key]')?.dataset.key;
