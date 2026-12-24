@@ -11,8 +11,8 @@
 <meta property="og:description" content="画面から目を離すと再生。画面を見ると一時停止。内カメラを使う音楽プレイヤー。">
 <title>SOTO ｜ 視線で聴く</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script type="module" src="app.js?v=4"></script>
 </head>
 <body data-mode="idle">
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -45,23 +45,28 @@
 <div class="transport"><span id="elapsed">0:00</span><input type="range" id="seek" min="0" step="0.1" value="0" max="192.45" aria-label="再生位置"><span id="length">3:12</span></div>
 <div class="actions"><button id="start"><svg><use href="#camera"/></svg><span>内カメラで始める</span></button>
 <button id="center" hidden>視線を合わせ直す</button></div>
-<p class="privacy"><svg><use href="#lock"/></svg>映像は端末内で処理し、保存・送信しません</p>
+<button hidden id="tipAlign">画面の端で止まらないときは5点調整</button><p class="privacy"><svg><use href="#lock"/></svg>映像は端末内で処理し、保存・送信しません</p>
 </section>
 </div>
 <noscript>JavaScriptを有効にしてください。</noscript>
 </main>
 <dialog id="sheet" aria-labelledby="sheet-title">
 <header><h2 id="sheet-title">設定と使い方</h2><button class="icon" id="close" aria-label="閉じる"><svg><use href="#cross"/></svg></button></header>
-<p>スマホを顔から30〜50cmほど離して立てます。顔に光が当たる場所で、最初に中央の点を見てください。</p>
-<p>画面の外を約1秒見ると再生し、画面に視線を戻すと一時停止します。</p>
+<p>顔に光が当たる場所で、端末を立てて中央の点を見てください。</p>
+<p>画面から目を離すと再生し、画面に戻ると一時停止します。端で誤判定する場合は、端末を固定し、中央と四隅の光を目で追って調整してください。</p>
+<p id="quality">カメラを始めると5点調整ができます</p><button id="tune" hidden>画面の端まで合わせる</button>
 <h3>画面を見ていると判定する範囲</h3>
 <div class="senses" role="group" aria-label="一時停止する範囲"><button data-sense="low">広め</button><button data-sense="normal" aria-pressed="true">標準</button><button data-sense="high">狭め</button></div>
 <p>画面を見ても止まらないときは「広め」、目を離しても再生しないときは「狭め」を選んでください。</p>
 <label class="toggle">顔を見失ったときも再生<input type="checkbox" id="playMissing"></label>
-<p>オフのときは、顔を大きくそらした直後を除き、顔を検出できない間は音を止めます。</p>
+<p>オンのときは顔が映らなくなっても再生します。オフのときは、顔を大きくそらした直後を除き、音を止めます。</p>
 <label class="toggle">判定中もカメラ映像を表示<input type="checkbox" id="preview"></label>
 <p>画面を開いたまま使います。アプリを切り替えたり画面をロックしたりすると、判定と再生は終了します。認識は推定のため、眼鏡の反射や暗さでも変わります。</p>
 <p>うまく起動しないときは、SafariかChromeでページを開き、カメラへのアクセスを許可してください。</p>
 <button id="done">戻る</button>
+</dialog>
+<dialog id="align" aria-label="画面の端まで合わせる">
+  <div id="guidance" role="status"><strong id="counter"></strong><span id="instruction"></span></div>
+  <div id="target"></div><button id="cancelAlign">中止する</button>
 </dialog>
 </body></html>
