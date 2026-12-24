@@ -15,11 +15,23 @@ export function measure(points,w,h){
  return out.every(Number.isFinite)?out:null
 }
 const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)]
+// 目幅に対する虹彩の移動量。画面の隅では横と縦の移動を別々に扱う。
+const limits={
+ low:[.145,.16,.49,.46],
+ normal:[.105,.115,.39,.36],
+ high:[.073,.08,.31,.29]
+}
 export class Gaze{
  constructor(){
-  this.samples=[];this.base=null;this.away=false;this.pending=null;this.score=null
+  this.samples=[];this.base=null;this.away=false;this.pending=null
+  this.turned=false;this.lastSeen=-Infinity
  }
- step(point,t,sensitivity='normal'){
+ update(next,t,delay,reason){
+  if(next===this.away){this.pending=null;return}
+  if(this.pending!==reason){this.pending=reason;this.since=t}
+  if(t-this.since>=delay){this.away=next;this.pending=null}
+ }
+ step(point,t,sensitivity='normal',playMissing=false){
   if(!this.base){
    if(!point || point[4]<.105 || Math.abs(point[2])>.43){
     this.samples=[]
@@ -33,23 +45,28 @@ export class Gaze{
    this.samples=[]
    return {away:false}
   }
-  let next,delay
   if(!point){
-   this.score=null;next=true;delay=1500
-  }else if(point[4]<Math.max(.09,this.base[4]*.54)){
-   this.pending=null;return {away:this.away}
-  }else{
-   const [x,y,yaw,pitch]=point.map((v,i)=>v-this.base[i])
-   const raw=Math.max(Math.hypot((x+.23*yaw)/.069,(y+.2*pitch)/.061),Math.abs(yaw)/.29,Math.abs(pitch)/.255)
-   this.score=this.score===null?raw:this.score*.43+raw*.57
-   next=this.score>({low:1.35,normal:1,high:.73}[sensitivity])*(this.away?.78:1)
-   delay=next?550:180
+   // 顔を横に向けた直後の消失と、正面で検出が切れた場合を区別する。
+   const outside=playMissing||this.turned
+   this.update(outside,t,outside?1500:450,outside?'absent':'lost')
+   return {away:this.away,missing:t-this.lastSeen>=450}
   }
-  if(next===this.away)this.pending=null
-  else{
-   if(this.pending!==delay){this.pending=delay;this.since=t}
-   if(t-this.since>=delay){this.away=next;this.pending=null}
+  const back=t-this.lastSeen>=450
+  this.lastSeen=t
+  const [x,y,yaw,pitch]=point.map((v,i)=>v-this.base[i])
+  const [width,height,turn,tilt]=limits[sensitivity]
+  const head=Math.max(Math.abs(yaw)/turn,Math.abs(pitch)/tilt)
+  this.turned=head>=.85
+  const uncertain=point[4]<Math.max(.075,this.base[4]*.48)
+  if(uncertain&&head<1){
+   // 短いまばたきは無視し、正面で目が読み取れない状態が続けば停止。
+   this.update(false,t,380,'eyes')
+   return {away:this.away}
   }
-  return {away:this.away,missing:!point}
+  const score=Math.max(Math.abs(x+.18*yaw)/width,Math.abs(y+.15*pitch)/height,head)
+  // 再生には連続した画面外判定が必要。戻った時には以前の外れ値を引き継がない。
+  const outside=score>(this.away?.9:1)
+  this.update(outside,t,outside?800:back?0:80,outside?'out':'in')
+  return {away:this.away}
  }
 }

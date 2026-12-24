@@ -1,5 +1,5 @@
 import './art.js'
-import {Gaze,measure} from './gaze.mjs'
+import {Gaze,measure} from './gaze.mjs?v=2'
 const $=id=>document.getElementById(id)
 const body=document.body,video=$('lens'),start=$('start'),seek=$('seek')
 const options=[...document.querySelectorAll('[data-track]')]
@@ -59,7 +59,8 @@ function show(mode,title,hint){
 function drawState(run){
  if(!run.gaze?.base)return
  if(!current().buffer)return show('wait','音を読み込み中','読み込みが終わると視線に合わせて再生します。')
- if(run.away)show('playing','再生中',run.missing?'顔が画面の外にあります。画面を見ると止まります。':'画面を見ると、音が止まります。')
+ if(run.missing)show(run.away?'playing':'paused',run.away?'再生中':'一時停止中','顔を検出できません。明るさや角度を確認してください。')
+ else if(run.away)show('playing','再生中','画面を見ると、音が止まります。')
  else show('paused','一時停止中','画面から目を離すと、音が流れます。')
 }
 function select(group,key,chosen){
@@ -81,7 +82,17 @@ seek.oninput=()=>{
 }
 setInterval(()=>{if(voice)paint()},240)
 const senses=document.querySelectorAll('[data-sense]')
-for(const el of senses)el.onclick=()=>{sense=el.dataset.sense;select(senses,'sense',sense)}
+try{
+ const saved=localStorage.getItem('soto.range')
+ if([...senses].some(el=>el.dataset.sense===saved))sense=saved
+ $('playMissing').checked=localStorage.getItem('soto.playMissing')==='true'
+}catch{}
+select(senses,'sense',sense)
+for(const el of senses)el.onclick=()=>{
+ sense=el.dataset.sense;select(senses,'sense',sense)
+ try{localStorage.setItem('soto.range',sense)}catch{}
+}
+$('playMissing').onchange=()=>{try{localStorage.setItem('soto.playMissing',String($('playMissing').checked))}catch{}}
 $('settings').onclick=()=>$('sheet').showModal()
 $('done').onclick=$('close').onclick=()=>$('sheet').close()
 function preview(){body.classList.toggle('preview',!!active?.gaze&&$('preview').checked)}
@@ -109,7 +120,7 @@ function frame(run){
   if(video.readyState>=2&&video.currentTime!==run.last){
    run.last=video.currentTime;run.fresh=time
    const result=run.model.detectForVideo(video,time)
-   const data=run.gaze.step(measure(result.faceLandmarks[0],video.videoWidth,video.videoHeight),time,sense)
+   const data=run.gaze.step(measure(result.faceLandmarks[0],video.videoWidth,video.videoHeight),time,sense,$('playMissing').checked)
    if(data.guide){
     show('calibrate','中央の点を見てください',data.guide)
     $('scene').style.setProperty('--arc',String(data.progress*100))
@@ -146,7 +157,7 @@ async function begin(){
   const Audio=window.AudioContext||window.webkitAudioContext
   context??=new Audio()
   const awake=context.resume()
-  const media=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:480},height:{ideal:360},frameRate:{ideal:15,max:24}}})
+  const media=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:24}}})
   media.then(s=>{if(active!==run)stopStream(s);else run.stream=s},()=>{})
   phase='camera'
   const [stream]=await Promise.all([media,awake])
