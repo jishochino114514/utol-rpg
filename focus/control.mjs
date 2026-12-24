@@ -1,5 +1,5 @@
-import { Gaze, middle } from './gaze.mjs?v=4'
-import { openSensor, observeVideo } from './vision.mjs?v=4'
+import { Gaze, middle } from './gaze.mjs?v=5'
+import { openSensor, observeVideo } from './vision.mjs?v=5'
 
 export function startPlayer(ui=document,changed=()=>{}) {
   const $=id=>ui.getElementById(id)

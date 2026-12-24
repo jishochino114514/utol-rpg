@@ -1,3 +1,3 @@
 import './art.js'
-import { startPlayer } from './control.mjs?v=4'
+import { startPlayer } from './control.mjs?v=5'
 startPlayer()

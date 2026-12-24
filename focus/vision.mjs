@@ -1,4 +1,4 @@
-import { measure } from './gaze.mjs?v=4'
+import { measure } from './gaze.mjs?v=5'
 
 // モデルとWASMは同一配信先から読み込む。カメラ画像をネットワークに渡さない。
 export async function detector() {
@@ -18,7 +18,7 @@ export async function detector() {
 }
 
 function workerPipe() {
-  const worker=new Worker(new URL('./sensor.js?v=4',import.meta.url))
+  const worker=new Worker(new URL('./sensor.js?v=5',import.meta.url))
   let receive,fail,closed=false
   const ready=new Promise((resolve,reject)=>{receive=resolve;fail=reject})
   const watchdog=setTimeout(()=>fail?.(Error('worker timeout')),12000)
